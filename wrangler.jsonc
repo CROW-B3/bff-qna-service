@@ -25,8 +25,14 @@
       "bucket_name": "crow-bff-qna-service-store"
     }
   ],
+  "routes": [
+    { "pattern": "internal.qna.crowai.dev", "custom_domain": true }
+  ],
   "env": {
     "dev": {
+      "routes": [
+        { "pattern": "dev.internal.qna.crowai.dev", "custom_domain": true }
+      ],
       "vars": {
         "CLOUDFLARE_ACCOUNT_ID": "8f0203259905d8923687286c84921e6c",
         "CLOUDFLARE_R2_ENDPOINT": "https://8f0203259905d8923687286c84921e6c.r2.cloudflarestorage.com"
