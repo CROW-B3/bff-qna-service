@@ -1,0 +1,68 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "crow-bff-qna-service",
+  "account_id": "8f0203259905d8923687286c84921e6c",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-12-17",
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+  },
+  "vars": {
+    "CLOUDFLARE_ACCOUNT_ID": "8f0203259905d8923687286c84921e6c",
+    "CLOUDFLARE_R2_ENDPOINT": "https://8f0203259905d8923687286c84921e6c.r2.cloudflarestorage.com"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "crow-bff-qna-service-db",
+      "database_id": "a8ff4bf4-8c07-472c-a718-0dfd93d27749"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "R2_BUCKET",
+      "bucket_name": "crow-bff-qna-service-store"
+    }
+  ],
+  "env": {
+    "dev": {
+      "vars": {
+        "CLOUDFLARE_ACCOUNT_ID": "8f0203259905d8923687286c84921e6c",
+        "CLOUDFLARE_R2_ENDPOINT": "https://8f0203259905d8923687286c84921e6c.r2.cloudflarestorage.com"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "crow-bff-qna-service-db-dev",
+          "database_id": "1952ac58-e633-4bc3-aa21-755801a84e1c"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "R2_BUCKET",
+          "bucket_name": "crow-bff-qna-service-store-dev"
+        }
+      ]
+    },
+    "local": {
+      "vars": {
+        "CLOUDFLARE_ACCOUNT_ID": "8f0203259905d8923687286c84921e6c",
+        "CLOUDFLARE_R2_ENDPOINT": "https://8f0203259905d8923687286c84921e6c.r2.cloudflarestorage.com"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "crow-bff-qna-service-db-local",
+          "database_id": "790849c4-4fa1-4da5-b5e9-2466a8e72393"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "R2_BUCKET",
+          "bucket_name": "crow-bff-qna-service-store-local"
+        }
+      ]
+    },
+  },
+}
