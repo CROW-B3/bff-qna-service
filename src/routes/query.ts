@@ -1,6 +1,7 @@
 import type { Context } from 'hono';
 import type { Environment, Message } from '../types';
 import { generateResponse } from '../lib/llm';
+import { logger } from '../lib/logger';
 import { searchDocuments } from '../lib/vectorize';
 
 export async function handleQuery(c: Context<{ Bindings: Environment }>) {
@@ -20,7 +21,7 @@ export async function handleQuery(c: Context<{ Bindings: Environment }>) {
     );
     return c.json({ response });
   } catch (error) {
-    console.error('Query error:', error);
+    logger.error('Query error', error);
     return c.json(
       { error: 'Internal Server Error', message: 'Failed to process query' },
       500
