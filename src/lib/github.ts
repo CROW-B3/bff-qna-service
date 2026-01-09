@@ -62,21 +62,27 @@ function processContent(
 }
 
 export async function fetchAllDocuments(env: Environment): Promise<Document[]> {
-  const fileContents = await Promise.all(
-    REPOS.flatMap(async repo => {
+  const markdownFiles = await Promise.all(
+    REPOS.map(async repo => {
       const files = await fetchFiles(env, repo);
-      const markdownFiles = files.filter(
+      const filtered = files.filter(
         f => f.type === 'file' && f.download_url && /\.(?:md|mdx)$/.test(f.name)
       );
-      return markdownFiles.map(async file => {
-        const content = await fetchContent(env, file.download_url!);
-        return { repoName: repo.repo, file, content };
-      });
+      return filtered.map(file => ({ repoName: repo.repo, file }));
     })
   );
 
+  const fileContents = await Promise.all(
+    markdownFiles.flat().map(({ repoName, file }) =>
+      fetchContent(env, file.download_url!).then(content => ({
+        repoName,
+        file,
+        content,
+      }))
+    )
+  );
+
   return fileContents
-    .flat()
     .filter(({ content }) => content !== null)
     .flatMap(({ repoName, file, content }) =>
       processContent(content!, repoName, file.path)
