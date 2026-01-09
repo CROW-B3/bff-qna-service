@@ -1,4 +1,5 @@
 import type { Document, Environment } from '../types';
+import { logger } from './logger';
 
 const EMBEDDING_MODEL = '@cf/baai/bge-m3';
 const BATCH_SIZE = 100;
@@ -49,7 +50,7 @@ export async function indexDocuments(
 
         await env.VECTORIZE.upsert(vectors);
       } catch (error) {
-        console.error('Batch indexing error:', error);
+        logger.error('Batch indexing error', error);
       }
     })
   );
