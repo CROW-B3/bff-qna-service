@@ -58,16 +58,28 @@
           "bucket_name": "crow-bff-qna-service-store-dev",
         },
       ],
+      "vectorize": [
+        {
+          "binding": "VECTORIZE",
+          "index_name": "crow-qna-index-dev",
+        },
+      ],
     },
     "local": {
       "vars": {
         "ENVIRONMENT": "local",
+      },
+      "routes": [],
+      "ai": {
+        "binding": "AI",
+        "remote": true,
       },
       "d1_databases": [
         {
           "binding": "DB",
           "database_name": "crow-bff-qna-service-db-local",
           "database_id": "790849c4-4fa1-4da5-b5e9-2466a8e72393",
+          "preview_database_id": "790849c4-4fa1-4da5-b5e9-2466a8e72393",
         },
       ],
       "r2_buckets": [
@@ -75,16 +87,13 @@
           "binding": "R2_BUCKET",
           "bucket_name": "crow-bff-qna-service-store-local",
           "preview_bucket_name": "crow-bff-qna-service-store-local",
-          "remote": true,
         },
       ],
-      "ai": {
-        "binding": "AI",
-      },
       "vectorize": [
         {
           "binding": "VECTORIZE",
           "index_name": "crow-qna-index-local",
+          "remote": true,
         },
       ],
     },
