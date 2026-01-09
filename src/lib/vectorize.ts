@@ -3,12 +3,18 @@ import type { Document, Environment } from '../types';
 const EMBEDDING_MODEL = '@cf/baai/bge-m3';
 const BATCH_SIZE = 100;
 
-async function generateEmbedding(env: Environment, text: string): Promise<number[]> {
+async function generateEmbedding(
+  env: Environment,
+  text: string
+): Promise<number[]> {
   const result = await env.AI.run(EMBEDDING_MODEL, { text: [text] });
   return result.data[0];
 }
 
-async function generateEmbeddingsBatch(env: Environment, texts: string[]): Promise<number[][]> {
+async function generateEmbeddingsBatch(
+  env: Environment,
+  texts: string[]
+): Promise<number[][]> {
   const result = await env.AI.run(EMBEDDING_MODEL, { text: texts });
   return result.data;
 }
@@ -24,13 +30,16 @@ function chunk<T>(arr: T[], size: number): T[][] {
 export async function indexDocuments(
   env: Environment,
   documents: Document[]
-): Promise<{ indexed: number; errors: number }> {
+): Promise<void> {
   const batches = chunk(documents, BATCH_SIZE);
 
-  const results = await Promise.all(
+  await Promise.all(
     batches.map(async batch => {
       try {
-        const embeddings = await generateEmbeddingsBatch(env, batch.map(d => d.content));
+        const embeddings = await generateEmbeddingsBatch(
+          env,
+          batch.map(d => d.content)
+        );
 
         const vectors = batch.map((doc, idx) => ({
           id: doc.id,
@@ -39,17 +48,10 @@ export async function indexDocuments(
         }));
 
         await env.VECTORIZE.upsert(vectors);
-        return { indexed: batch.length, errors: 0 };
       } catch (error) {
         console.error('Batch indexing error:', error);
-        return { indexed: 0, errors: batch.length };
       }
     })
-  );
-
-  return results.reduce(
-    (acc, r) => ({ indexed: acc.indexed + r.indexed, errors: acc.errors + r.errors }),
-    { indexed: 0, errors: 0 }
   );
 }
 
@@ -59,7 +61,10 @@ export async function searchDocuments(
   topK: number = 10
 ): Promise<string[]> {
   const queryEmbedding = await generateEmbedding(env, query);
-  const results = await env.VECTORIZE.query(queryEmbedding, { topK, returnMetadata: 'all' });
+  const results = await env.VECTORIZE.query(queryEmbedding, {
+    topK,
+    returnMetadata: 'all',
+  });
 
   return results.matches.map(match => {
     const meta = match.metadata as { content: string };
@@ -68,7 +73,7 @@ export async function searchDocuments(
 }
 
 export async function deleteAllVectors(env: Environment): Promise<void> {
-  const dummyVector = new Array(1024).fill(0);
+  const dummyVector = Array.from({ length: 1024 }).fill(0);
   let hasMore = true;
 
   while (hasMore) {
