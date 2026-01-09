@@ -45,6 +45,35 @@ async function fetchContent(
   return res.text();
 }
 
+const isMarkdown = (f: GitHubFile) =>
+  f.type === 'file' && f.download_url && /\.(?:md|mdx)$/.test(f.name);
+
+async function fetchMarkdownFromRepo(
+  env: Environment,
+  repo: Repository
+): Promise<Array<{ repoName: string; file: GitHubFile }>> {
+  const files = await fetchFiles(env, repo);
+  const markdownFiles = files.filter(isMarkdown);
+  return markdownFiles.map(file => ({
+    repoName: repo.repo,
+    file,
+  }));
+}
+
+async function fetchFileContents(
+  env: Environment,
+  markdownFiles: Array<{ repoName: string; file: GitHubFile }>
+): Promise<
+  Array<{ repoName: string; file: GitHubFile; content: string | null }>
+> {
+  return Promise.all(
+    markdownFiles.map(async ({ repoName, file }) => {
+      const content = await fetchContent(env, file.download_url!);
+      return { repoName, file, content };
+    })
+  );
+}
+
 function processContent(
   content: string,
   repoName: string,
@@ -63,34 +92,12 @@ function processContent(
 
 export async function fetchAllDocuments(env: Environment): Promise<Document[]> {
   const markdownFilesByRepo = await Promise.all(
-    REPOS.map(async repo => {
-      const files = await fetchFiles(env, repo);
-
-      const isMarkdown = (f: GitHubFile) =>
-        f.type === 'file' && f.download_url && /\.(?:md|mdx)$/.test(f.name);
-
-      const markdownFiles = files.filter(isMarkdown);
-
-      return markdownFiles.map(file => ({
-        repoName: repo.repo,
-        file,
-      }));
-    })
+    REPOS.map(repo => fetchMarkdownFromRepo(env, repo))
   );
 
   const allMarkdownFiles = markdownFilesByRepo.flat();
 
-  const filesWithContent = await Promise.all(
-    allMarkdownFiles.map(async ({ repoName, file }) => {
-      const content = await fetchContent(env, file.download_url!);
-
-      return {
-        repoName,
-        file,
-        content,
-      };
-    })
-  );
+  const filesWithContent = await fetchFileContents(env, allMarkdownFiles);
 
   const validFiles = filesWithContent.filter(({ content }) => content !== null);
 
