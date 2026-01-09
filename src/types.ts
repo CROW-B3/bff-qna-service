@@ -1,6 +1,4 @@
 export interface Environment {
-  DB: D1Database;
-  R2_BUCKET: R2Bucket;
   AI: Ai;
   VECTORIZE: VectorizeIndex;
   GITHUB_TOKEN: string;
