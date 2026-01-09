@@ -1,4 +1,5 @@
 import type { Document, Environment } from '../types';
+import ky from 'ky';
 
 interface GitHubFile {
   name: string;
@@ -28,21 +29,54 @@ async function fetchFiles(
   env: Environment,
   repo: Repository
 ): Promise<GitHubFile[]> {
-  const res = await fetch(
-    `https://api.github.com/repos/${repo.owner}/${repo.repo}/contents/${repo.path}`,
-    { headers: GITHUB_HEADERS(env.GITHUB_TOKEN) }
-  );
-  if (!res.ok) return [];
-  return res.json();
+  try {
+    return await ky(
+      `https://api.github.com/repos/${repo.owner}/${repo.repo}/contents/${repo.path}`,
+      { headers: GITHUB_HEADERS(env.GITHUB_TOKEN) }
+    ).json();
+  } catch {
+    return [];
+  }
 }
 
 async function fetchContent(
   env: Environment,
   url: string
 ): Promise<string | null> {
-  const res = await fetch(url, { headers: GITHUB_HEADERS(env.GITHUB_TOKEN) });
-  if (!res.ok) return null;
-  return res.text();
+  try {
+    return await ky(url, { headers: GITHUB_HEADERS(env.GITHUB_TOKEN) }).text();
+  } catch {
+    return null;
+  }
+}
+
+const isMarkdown = (f: GitHubFile) =>
+  f.type === 'file' && f.download_url && /\.(?:md|mdx)$/.test(f.name);
+
+async function fetchMarkdownFromRepo(
+  env: Environment,
+  repo: Repository
+): Promise<Array<{ repoName: string; file: GitHubFile }>> {
+  const files = await fetchFiles(env, repo);
+  const markdownFiles = files.filter(isMarkdown);
+  return markdownFiles.map(file => ({
+    repoName: repo.repo,
+    file,
+  }));
+}
+
+async function fetchFileContents(
+  env: Environment,
+  markdownFiles: Array<{ repoName: string; file: GitHubFile }>
+): Promise<
+  Array<{ repoName: string; file: GitHubFile; content: string | null }>
+> {
+  return Promise.all(
+    markdownFiles.map(async ({ repoName, file }) => {
+      const content = await fetchContent(env, file.download_url!);
+      return { repoName, file, content };
+    })
+  );
 }
 
 function processContent(
@@ -62,29 +96,19 @@ function processContent(
 }
 
 export async function fetchAllDocuments(env: Environment): Promise<Document[]> {
-  const markdownFiles = await Promise.all(
-    REPOS.map(async repo => {
-      const files = await fetchFiles(env, repo);
-      const filtered = files.filter(
-        f => f.type === 'file' && f.download_url && /\.(?:md|mdx)$/.test(f.name)
-      );
-      return filtered.map(file => ({ repoName: repo.repo, file }));
-    })
+  const markdownFilesByRepo = await Promise.all(
+    REPOS.map(repo => fetchMarkdownFromRepo(env, repo))
   );
 
-  const fileContents = await Promise.all(
-    markdownFiles.flat().map(({ repoName, file }) =>
-      fetchContent(env, file.download_url!).then(content => ({
-        repoName,
-        file,
-        content,
-      }))
-    )
+  const allMarkdownFiles = markdownFilesByRepo.flat();
+
+  const filesWithContent = await fetchFileContents(env, allMarkdownFiles);
+
+  const validFiles = filesWithContent.filter(({ content }) => content !== null);
+
+  const documents = validFiles.flatMap(({ repoName, file, content }) =>
+    processContent(content!, repoName, file.path)
   );
 
-  return fileContents
-    .filter(({ content }) => content !== null)
-    .flatMap(({ repoName, file, content }) =>
-      processContent(content!, repoName, file.path)
-    );
+  return documents;
 }
