@@ -1,4 +1,5 @@
 import type { Document, Environment } from '../types';
+import ky from 'ky';
 
 interface GitHubFile {
   name: string;
@@ -28,21 +29,25 @@ async function fetchFiles(
   env: Environment,
   repo: Repository
 ): Promise<GitHubFile[]> {
-  const res = await fetch(
-    `https://api.github.com/repos/${repo.owner}/${repo.repo}/contents/${repo.path}`,
-    { headers: GITHUB_HEADERS(env.GITHUB_TOKEN) }
-  );
-  if (!res.ok) return [];
-  return res.json();
+  try {
+    return await ky(
+      `https://api.github.com/repos/${repo.owner}/${repo.repo}/contents/${repo.path}`,
+      { headers: GITHUB_HEADERS(env.GITHUB_TOKEN) }
+    ).json();
+  } catch {
+    return [];
+  }
 }
 
 async function fetchContent(
   env: Environment,
   url: string
 ): Promise<string | null> {
-  const res = await fetch(url, { headers: GITHUB_HEADERS(env.GITHUB_TOKEN) });
-  if (!res.ok) return null;
-  return res.text();
+  try {
+    return await ky(url, { headers: GITHUB_HEADERS(env.GITHUB_TOKEN) }).text();
+  } catch {
+    return null;
+  }
 }
 
 const isMarkdown = (f: GitHubFile) =>
