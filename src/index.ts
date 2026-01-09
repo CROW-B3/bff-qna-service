@@ -1,5 +1,6 @@
 import type { Environment } from './types';
 import { Hono } from 'hono';
+import { cache } from 'hono/cache';
 import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 import { LOCAL_ORIGINS, PROD_ORIGINS } from './constants';
@@ -25,7 +26,14 @@ app.use('/api/*', async (c, next) => {
   return corsMiddleware(c, next);
 });
 
-app.get('/', c => c.json({ status: 'ok', service: 'bff-qna-service' }));
+app.get(
+  '/',
+  cache({
+    cacheName: 'bff-qna-service',
+    cacheControl: 'max-age=300',
+  }),
+  c => c.json({ status: 'ok', service: 'bff-qna-service' })
+);
 
 app.post('/api/v1/query', handleQuery);
 
