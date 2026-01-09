@@ -3,6 +3,7 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 import { LOCAL_ORIGINS, PROD_ORIGINS } from './constants';
+import { scheduledHandler } from './cron/indexing';
 import { fetchAllDocuments } from './lib/github';
 import { generateResponse } from './lib/llm';
 import {
@@ -93,25 +94,6 @@ app.post('/api/v1/index/trigger', async c => {
     );
   }
 });
-
-async function runIndexing(env: Environment): Promise<void> {
-  await deleteAllVectors(env);
-  const documents = await fetchAllDocuments(env);
-  await indexDocuments(env, documents);
-  await env.R2_BUCKET.put('last-indexed', new Date().toISOString());
-}
-
-async function scheduledHandler(
-  _controller: ScheduledController,
-  env: Environment,
-  _ctx: ExecutionContext
-): Promise<void> {
-  try {
-    await runIndexing(env);
-  } catch (error) {
-    console.error('Scheduled indexing error:', error);
-  }
-}
 
 export default {
   fetch: app.fetch,
