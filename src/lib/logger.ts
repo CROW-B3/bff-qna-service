@@ -1,8 +1,6 @@
 import log from 'loglevel';
 
-const isDev = typeof process !== 'undefined' && process.env?.ENVIRONMENT === 'local';
-
-log.setLevel(isDev ? 'debug' : 'info');
+log.setLevel('debug');
 
 export const logger = {
   debug: (msg: string, data?: unknown) => log.debug(`[qna] ${msg}`, data ?? ''),
