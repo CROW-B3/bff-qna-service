@@ -47,7 +47,7 @@ async function fetchContent(
 
 function processContent(
   content: string,
-  repo: Repository,
+  repoName: string,
   filePath: string
 ): Document[] {
   const clean = content.replace(/^---[\s\S]*?---\n*/, '');
@@ -56,34 +56,29 @@ function processContent(
     .map(c => c.trim())
     .filter(c => c.length > 20);
   return chunks.map((chunk, i) => ({
-    id: `${repo.repo}:${filePath}:${i}`,
+    id: `${repoName}:${filePath}:${i}`,
     content: chunk,
   }));
 }
 
 export async function fetchAllDocuments(env: Environment): Promise<Document[]> {
-  const repoFiles = await Promise.all(
-    REPOS.map(async repo => {
+  const fileContents = await Promise.all(
+    REPOS.flatMap(async repo => {
       const files = await fetchFiles(env, repo);
       const markdownFiles = files.filter(
         f => f.type === 'file' && f.download_url && /\.(?:md|mdx)$/.test(f.name)
       );
-      return { repo, files: markdownFiles };
+      return markdownFiles.map(async file => {
+        const content = await fetchContent(env, file.download_url!);
+        return { repoName: repo.repo, file, content };
+      });
     })
   );
 
-  const fileContents = await Promise.all(
-    repoFiles.flatMap(({ repo, files }) =>
-      files.map(async file => {
-        const content = await fetchContent(env, file.download_url!);
-        return { repo, file, content };
-      })
-    )
-  );
-
   return fileContents
+    .flat()
     .filter(({ content }) => content !== null)
-    .flatMap(({ repo, file, content }) =>
-      processContent(content!, repo, file.path)
+    .flatMap(({ repoName, file, content }) =>
+      processContent(content!, repoName, file.path)
     );
 }
