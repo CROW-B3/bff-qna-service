@@ -12,7 +12,6 @@ export async function scheduledHandler(
     await deleteAllVectors(env);
     const documents = await fetchAllDocuments(env);
     await indexDocuments(env, documents);
-    await env.R2_BUCKET.put('last-indexed', new Date().toISOString());
   } catch (error) {
     logger.error('Scheduled indexing error', error);
   }
