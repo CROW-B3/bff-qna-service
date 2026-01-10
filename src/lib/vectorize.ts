@@ -8,7 +8,15 @@ async function generateEmbedding(
   env: Environment,
   text: string
 ): Promise<number[]> {
-  const result = await env.AI.run(EMBEDDING_MODEL, { text: [text] });
+  const result = await env.AI.run(
+    EMBEDDING_MODEL,
+    { text: [text] },
+    {
+      gateway: {
+        id: 'crow-ai-gateway',
+      },
+    }
+  );
   return result.data[0];
 }
 
@@ -16,7 +24,15 @@ async function generateEmbeddingsBatch(
   env: Environment,
   texts: string[]
 ): Promise<number[][]> {
-  const result = await env.AI.run(EMBEDDING_MODEL, { text: texts });
+  const result = await env.AI.run(
+    EMBEDDING_MODEL,
+    { text: texts },
+    {
+      gateway: {
+        id: 'crow-ai-gateway',
+      },
+    }
+  );
   return result.data;
 }
 

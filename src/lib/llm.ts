@@ -30,6 +30,14 @@ export async function generateResponse(
     { role: 'user', content: query },
   ];
 
-  const result: LLMResult = await env.AI.run(MODEL, { messages });
+  const result: LLMResult = await env.AI.run(
+    MODEL,
+    { messages },
+    {
+      gateway: {
+        id: 'crow-ai-gateway',
+      },
+    }
+  );
   return result.response ?? 'I could not generate a response.';
 }
