@@ -2,6 +2,7 @@ import type { Document, Environment } from '../types';
 import { logger } from './logger';
 
 const EMBEDDING_MODEL = '@cf/baai/bge-m3';
+const EMBEDDING_DIMENSIONS = 1024;
 const BATCH_SIZE = 100;
 
 async function generateEmbedding(
@@ -90,7 +91,9 @@ export async function searchDocuments(
 }
 
 export async function deleteAllVectors(env: Environment): Promise<void> {
-  const dummyVector = Array.from({ length: 1024 }).fill(0);
+  const dummyVector = Array.from({
+    length: EMBEDDING_DIMENSIONS,
+  }).fill(0);
   let hasMore = true;
 
   while (hasMore) {
