@@ -7,7 +7,11 @@ import { searchDocuments } from '../lib/vectorize';
 export async function handleQuery(c: Context<{ Bindings: Environment }>) {
   const body = await c.req.json<{ query: string; history?: Message[] }>();
 
-  if (!body.query || typeof body.query !== 'string') {
+  if (
+    !body.query ||
+    typeof body.query !== 'string' ||
+    (body.history !== undefined && !Array.isArray(body.history))
+  ) {
     return c.json({ error: 'Bad Request', message: 'Query is required' }, 400);
   }
 
