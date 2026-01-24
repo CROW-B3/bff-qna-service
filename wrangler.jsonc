@@ -20,6 +20,13 @@
       "index_name": "crow-qna-index",
     },
   ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "crow-bff-qna-service-db",
+      "database_id": "a8ff4bf4-8c07-472c-a718-0dfd93d27749",
+    },
+  ],
   "triggers": {
     "crons": ["0 */12 * * *"],
   },
@@ -36,6 +43,13 @@
         {
           "binding": "VECTORIZE",
           "index_name": "crow-qna-index-dev",
+        },
+      ],
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "crow-bff-qna-service-db-dev",
+          "database_id": "1952ac58-e633-4bc3-aa21-755801a84e1c",
         },
       ],
     },
@@ -55,6 +69,6 @@
           "remote": true,
         },
       ],
-    },
+      },
   },
 }
