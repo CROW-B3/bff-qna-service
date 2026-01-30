@@ -30,18 +30,3 @@ export interface ChatMessage {
   content: string;
   createdAt: string;
 }
-
-export interface SessionRow {
-  id: string;
-  title: string | null;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface MessageRow {
-  id: string;
-  session_id: string;
-  role: 'user' | 'assistant';
-  content: string;
-  created_at: string;
-}

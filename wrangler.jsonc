@@ -69,6 +69,13 @@
           "remote": true,
         },
       ],
-      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "crow-bff-qna-service-db-local",
+          "database_id": "790849c4-4fa1-4da5-b5e9-2466a8e72393",
+        },
+      ],
+    },
   },
 }
