@@ -5,7 +5,6 @@ import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 import { LOCAL_ORIGINS, PROD_ORIGINS } from './constants';
 import { scheduledHandler } from './cron/indexing';
-import { handleQuery } from './routes/query';
 import {
   handleCreateSession,
   handleGetSession,
@@ -39,8 +38,6 @@ app.get(
   }),
   c => c.json({ status: 'ok', service: 'bff-qna-service' })
 );
-
-app.post('/api/v1/query', handleQuery);
 
 app.post('/api/v1/sessions', handleCreateSession);
 app.get('/api/v1/sessions/:sessionId', handleGetSession);

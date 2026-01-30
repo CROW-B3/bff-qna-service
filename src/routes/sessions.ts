@@ -1,14 +1,12 @@
 import type { Context } from 'hono';
-import type { Environment, Message } from '../types';
-import { generateResponse } from '../lib/llm';
-import { logger } from '../lib/logger';
+import type { Environment } from '../types';
 import {
-  addMessage,
   createSession,
   getSession,
   getSessionMessages,
-} from '../lib/session';
-import { searchDocuments } from '../lib/vectorize';
+  querySession,
+} from '../handlers/session';
+import { logger } from '../lib/logger';
 
 export async function handleCreateSession(
   c: Context<{ Bindings: Environment }>
@@ -68,36 +66,9 @@ export async function handleSendMessage(c: Context<{ Bindings: Environment }>) {
       return c.json({ error: 'Not Found', message: 'Session not found' }, 404);
     }
 
-    const userMessage = await addMessage(c.env, sessionId, 'user', body.query);
+    const result = await querySession(c.env, sessionId, body.query);
 
-    const existingMessages = await getSessionMessages(c.env, sessionId);
-    const history: Message[] = existingMessages
-      .filter(m => m.id !== userMessage.id)
-      .map(m => ({
-        role: m.role,
-        content: m.content,
-      }));
-
-    const context = await searchDocuments(c.env, body.query, 10);
-    const response = await generateResponse(
-      c.env,
-      body.query,
-      context,
-      history
-    );
-
-    const assistantMessage = await addMessage(
-      c.env,
-      sessionId,
-      'assistant',
-      response
-    );
-
-    return c.json({
-      userMessage,
-      assistantMessage,
-      response,
-    });
+    return c.json(result);
   } catch (error) {
     logger.error('Failed to send message', error);
     return c.json(
