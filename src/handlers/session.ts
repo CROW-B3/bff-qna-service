@@ -2,7 +2,7 @@ import type { ChatMessage, ChatSession, Environment, Message } from '../types';
 import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
 import { messages, sessions } from '../db/schema';
-import { generateResponse } from '../lib/llm';
+import { generateResponse, generateTitle } from '../lib/llm';
 import { searchDocuments } from '../lib/vectorize';
 
 function getDb(env: Environment) {
@@ -106,10 +106,24 @@ export async function addMessage(
   };
 }
 
+export async function updateSessionTitle(
+  env: Environment,
+  sessionId: string,
+  title: string
+): Promise<void> {
+  const db = getDb(env);
+
+  await db
+    .update(sessions)
+    .set({ title, updatedAt: new Date().toISOString() })
+    .where(eq(sessions.id, sessionId));
+}
+
 export interface QuerySessionResult {
   userMessage: ChatMessage;
   assistantMessage: ChatMessage;
   response: string;
+  title?: string;
 }
 
 export async function querySession(
@@ -117,15 +131,24 @@ export async function querySession(
   sessionId: string,
   query: string
 ): Promise<QuerySessionResult> {
+  const existingMessages = await getSessionMessages(env, sessionId);
+  const session = await getSession(env, sessionId);
+
+  const isFirstMessage = existingMessages.length === 0;
+  const needsTitle = isFirstMessage && !session?.title;
+
+  let generatedTitle: string | undefined;
+  if (needsTitle) {
+    generatedTitle = await generateTitle(env, query);
+    await updateSessionTitle(env, sessionId, generatedTitle);
+  }
+
   const userMessage = await addMessage(env, sessionId, 'user', query);
 
-  const existingMessages = await getSessionMessages(env, sessionId);
-  const history: Message[] = existingMessages
-    .filter(m => m.id !== userMessage.id)
-    .map(m => ({
-      role: m.role,
-      content: m.content,
-    }));
+  const history: Message[] = existingMessages.map(m => ({
+    role: m.role,
+    content: m.content,
+  }));
 
   const context = await searchDocuments(env, query, 10);
   const response = await generateResponse(env, query, context, history);
@@ -141,5 +164,6 @@ export async function querySession(
     userMessage,
     assistantMessage,
     response,
+    title: generatedTitle,
   };
 }
