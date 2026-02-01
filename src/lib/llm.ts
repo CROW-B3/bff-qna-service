@@ -16,6 +16,33 @@ function buildSystemPrompt(context: string): string {
   return systemPrompt.replace('{{ context }}', context);
 }
 
+export async function generateTitle(
+  env: Environment,
+  query: string
+): Promise<string> {
+  const messages: LLMMessage[] = [
+    {
+      role: 'system',
+      content:
+        'Generate a very short title (3-6 words max) summarizing the user query. Return ONLY the title text, nothing else. No quotes, no punctuation at the end.',
+    },
+    { role: 'user', content: query },
+  ];
+
+  const result: LLMResult = await env.AI.run(
+    MODEL,
+    { messages },
+    {
+      gateway: {
+        id: 'crow-ai-gateway',
+      },
+    }
+  );
+
+  const title = result.response?.trim() ?? 'New Chat';
+  return `CROW QnA: ${title}`;
+}
+
 export async function generateResponse(
   env: Environment,
   query: string,
