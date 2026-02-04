@@ -5,6 +5,13 @@ import { messages, sessions } from '../db/schema';
 import { generateResponse, generateTitle } from '../lib/llm';
 import { searchDocuments } from '../lib/vectorize';
 
+export interface QuerySessionResult {
+  userMessage: ChatMessage;
+  assistantMessage: ChatMessage;
+  response: string;
+  title?: string;
+}
+
 function getDb(env: Environment) {
   return drizzle(env.DB);
 }
@@ -119,11 +126,14 @@ export async function updateSessionTitle(
     .where(eq(sessions.id, sessionId));
 }
 
-export interface QuerySessionResult {
-  userMessage: ChatMessage;
-  assistantMessage: ChatMessage;
-  response: string;
-  title?: string;
+async function generateAndSaveTitle(
+  env: Environment,
+  sessionId: string,
+  query: string
+): Promise<string> {
+  const title = await generateTitle(env, query);
+  await updateSessionTitle(env, sessionId, title);
+  return title;
 }
 
 export async function querySession(
@@ -137,11 +147,9 @@ export async function querySession(
   const isFirstMessage = existingMessages.length === 0;
   const needsTitle = isFirstMessage && !session?.title;
 
-  let generatedTitle: string | undefined;
-  if (needsTitle) {
-    generatedTitle = await generateTitle(env, query);
-    await updateSessionTitle(env, sessionId, generatedTitle);
-  }
+  const titlePromise = needsTitle
+    ? generateAndSaveTitle(env, sessionId, query)
+    : Promise.resolve(undefined);
 
   const userMessage = await addMessage(env, sessionId, 'user', query);
 
@@ -153,12 +161,10 @@ export async function querySession(
   const context = await searchDocuments(env, query, 10);
   const response = await generateResponse(env, query, context, history);
 
-  const assistantMessage = await addMessage(
-    env,
-    sessionId,
-    'assistant',
-    response
-  );
+  const [assistantMessage, generatedTitle] = await Promise.all([
+    addMessage(env, sessionId, 'assistant', response),
+    titlePromise,
+  ]);
 
   return {
     userMessage,
