@@ -1,3 +1,6 @@
+export const AI_GATEWAY_ID = 'crow-ai-gateway';
+export const AI_MODEL = '@cf/meta/llama-3.2-1b-instruct';
+
 export const PROD_ORIGINS = [
   'https://crowai.dev',
   'https://app.crowai.dev',

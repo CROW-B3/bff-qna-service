@@ -1,7 +1,7 @@
 import type { Environment, Message } from '../types';
+import { AI_GATEWAY_ID, AI_MODEL } from '../constants';
 import { systemPrompt } from '../prompts/system';
-
-const MODEL = '@cf/meta/llama-3.2-1b-instruct';
+import { titlePrompt } from '../prompts/title';
 
 interface LLMMessage {
   role: 'system' | 'user' | 'assistant';
@@ -21,22 +21,14 @@ export async function generateTitle(
   query: string
 ): Promise<string> {
   const messages: LLMMessage[] = [
-    {
-      role: 'system',
-      content:
-        'Generate a very short title (3-6 words max) summarizing the user query. Return ONLY the title text, nothing else. No quotes, no punctuation at the end.',
-    },
+    { role: 'system', content: titlePrompt },
     { role: 'user', content: query },
   ];
 
   const result: LLMResult = await env.AI.run(
-    MODEL,
+    AI_MODEL,
     { messages },
-    {
-      gateway: {
-        id: 'crow-ai-gateway',
-      },
-    }
+    { gateway: { id: AI_GATEWAY_ID } }
   );
 
   const title = result.response?.trim() ?? 'New Chat';
@@ -58,13 +50,9 @@ export async function generateResponse(
   ];
 
   const result: LLMResult = await env.AI.run(
-    MODEL,
+    AI_MODEL,
     { messages },
-    {
-      gateway: {
-        id: 'crow-ai-gateway',
-      },
-    }
+    { gateway: { id: AI_GATEWAY_ID } }
   );
   return result.response ?? 'I could not generate a response.';
 }
