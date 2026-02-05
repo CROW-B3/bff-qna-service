@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev --env local --port 8010 --inspector-port 9239",
+    "dev:docker": "docker compose up --build",
     "deploy": "wrangler deploy --minify",
     "cf-typegen": "wrangler types --env-interface CloudflareBindings",
     "db:migrate:dev": "wrangler d1 migrations apply DB --env dev --remote",
