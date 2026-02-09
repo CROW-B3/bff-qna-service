@@ -36,6 +36,9 @@
       "vars": {
         "ENVIRONMENT": "dev",
       },
+      "ai": {
+        "binding": "AI",
+      },
       "routes": [
         { "pattern": "dev.internal.qna.crowai.dev", "custom_domain": true }
       ],
