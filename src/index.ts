@@ -39,9 +39,9 @@ app.get(
   c => c.json({ status: 'ok', service: 'bff-qna-service' })
 );
 
-app.post('/api/v1/qna/sessions', handleCreateSession);
-app.get('/api/v1/qna/sessions/:sessionId', handleGetSession);
-app.post('/api/v1/qna/sessions/:sessionId/messages', handleSendMessage);
+app.post('/api/v1/sessions', handleCreateSession);
+app.get('/api/v1/sessions/:sessionId', handleGetSession);
+app.post('/api/v1/sessions/:sessionId/messages', handleSendMessage);
 
 export default {
   fetch: app.fetch,
