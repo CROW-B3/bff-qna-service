@@ -37,6 +37,7 @@ export async function handleGetSession(c: Context<{ Bindings: Environment }>) {
 
     const messages = await getSessionMessages(c.env, sessionId);
 
+    c.header('Cache-Control', 'no-store');
     return c.json({
       ...session,
       messages,
