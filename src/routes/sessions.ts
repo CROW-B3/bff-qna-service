@@ -27,6 +27,8 @@ export async function handleCreateSession(
 }
 
 export async function handleGetSession(c: Context<{ Bindings: Environment }>) {
+  c.header('Cache-Control', 'no-store');
+
   try {
     const sessionId = c.req.param('sessionId');
     const session = await getSession(c.env, sessionId);
