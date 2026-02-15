@@ -4,12 +4,14 @@
   "account_id": "8f0203259905d8923687286c84921e6c",
   "main": "src/index.ts",
   "compatibility_date": "2025-12-17",
+  "compatibility_flags": ["nodejs_compat"],
   "observability": {
     "enabled": true,
     "head_sampling_rate": 1,
   },
   "vars": {
     "ENVIRONMENT": "prod",
+    "AXIOM_DATASET": "crow-traces",
   },
   "ai": {
     "binding": "AI",
@@ -35,6 +37,10 @@
     "dev": {
       "vars": {
         "ENVIRONMENT": "dev",
+        "AXIOM_DATASET": "crow-traces",
+      },
+      "ai": {
+        "binding": "AI",
       },
       "routes": [
         { "pattern": "dev.internal.qna.crowai.dev", "custom_domain": true }
@@ -56,6 +62,7 @@
     "local": {
       "vars": {
         "ENVIRONMENT": "local",
+        "AXIOM_DATASET": "crow-traces",
       },
       "routes": [],
       "ai": {
