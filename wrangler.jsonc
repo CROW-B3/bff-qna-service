@@ -4,12 +4,14 @@
   "account_id": "8f0203259905d8923687286c84921e6c",
   "main": "src/index.ts",
   "compatibility_date": "2025-12-17",
+  "compatibility_flags": ["nodejs_compat"],
   "observability": {
     "enabled": true,
     "head_sampling_rate": 1,
   },
   "vars": {
     "ENVIRONMENT": "prod",
+    "AXIOM_DATASET": "crow-traces",
   },
   "ai": {
     "binding": "AI",
@@ -35,6 +37,7 @@
     "dev": {
       "vars": {
         "ENVIRONMENT": "dev",
+        "AXIOM_DATASET": "crow-traces",
       },
       "ai": {
         "binding": "AI",
@@ -52,13 +55,14 @@
         {
           "binding": "DB",
           "database_name": "crow-bff-qna-service-db-dev",
-          "database_id": "1952ac58-e633-4bc3-aa21-755801a84e1c",
+          "database_id": "ec1fcf8d-f944-42f8-ad59-01902d5cc890",
         },
       ],
     },
     "local": {
       "vars": {
         "ENVIRONMENT": "local",
+        "AXIOM_DATASET": "crow-traces",
       },
       "routes": [],
       "ai": {
