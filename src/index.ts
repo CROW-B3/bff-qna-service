@@ -25,7 +25,13 @@ app.use('/api/*', async (c, next) => {
   return corsMiddleware(c, next);
 });
 
-app.get('/', c => c.json({ status: 'ok', service: 'bff-qna-service' }));
+app.get('/', c => {
+  const response = c.json({ status: 'ok', service: 'bff-qna-service' });
+  if (c.env.ENVIRONMENT !== 'local') {
+    response.headers.set('Cache-Control', 'public, max-age=300');
+  }
+  return response;
+});
 
 app.post('/api/v1/query', handleQuery);
 
