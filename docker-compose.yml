@@ -1,0 +1,7 @@
+services:
+  qna-service:
+    build: .
+    ports:
+      - '8010:8080'
+    environment:
+      - ENVIRONMENT=local
