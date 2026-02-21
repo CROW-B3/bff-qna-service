@@ -1,7 +1,6 @@
 import type { Environment } from './types';
 import { instrument } from '@microlabs/otel-cf-workers';
 import { Hono } from 'hono';
-import { cache } from 'hono/cache';
 import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 import { LOCAL_ORIGINS, PROD_ORIGINS } from './constants';
@@ -32,14 +31,13 @@ app.use('/api/*', async (c, next) => {
   return corsMiddleware(c, next);
 });
 
-app.get(
-  '/',
-  cache({
-    cacheName: 'bff-qna-service',
-    cacheControl: 'max-age=300',
-  }),
-  c => c.json({ status: 'ok', service: 'bff-qna-service' })
-);
+app.get('/', c => {
+  const response = c.json({ status: 'ok', service: 'bff-qna-service' });
+  if (c.env.ENVIRONMENT !== 'local') {
+    response.headers.set('Cache-Control', 'public, max-age=300');
+  }
+  return response;
+});
 
 app.post('/api/v1/qna/sessions', handleCreateSession);
 app.get('/api/v1/qna/sessions/:sessionId', handleGetSession);
