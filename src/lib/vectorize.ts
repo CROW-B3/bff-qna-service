@@ -18,7 +18,10 @@ async function generateEmbedding(
       },
     }
   );
-  return result.data[0];
+  if (!('data' in result)) {
+    throw new Error('AI returned async response');
+  }
+  return result.data![0];
 }
 
 async function generateEmbeddingsBatch(
@@ -34,7 +37,10 @@ async function generateEmbeddingsBatch(
       },
     }
   );
-  return result.data;
+  if (!('data' in result)) {
+    throw new Error('AI returned async response');
+  }
+  return result.data!;
 }
 
 function chunk<T>(arr: T[], size: number): T[][] {
@@ -93,7 +99,7 @@ export async function searchDocuments(
 export async function deleteAllVectors(env: Environment): Promise<void> {
   const dummyVector = Array.from({
     length: EMBEDDING_DIMENSIONS,
-  }).fill(0);
+  }).fill(0) as number[];
   let hasMore = true;
 
   while (hasMore) {
