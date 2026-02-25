@@ -8,7 +8,7 @@ RUN bun install --frozen-lockfile
 
 COPY . ./
 
-RUN bun build src/index.ts --compile --outfile server --external cloudflare:workers
+RUN bun build src/index.ts --compile --outfile server
 
 FROM debian:bookworm-slim
 
