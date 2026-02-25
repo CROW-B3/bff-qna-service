@@ -1,11 +1,10 @@
 import type { Environment } from './types';
-import { instrument } from '@microlabs/otel-cf-workers';
 import { Hono } from 'hono';
+import { cache } from 'hono/cache';
 import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 import { LOCAL_ORIGINS, PROD_ORIGINS } from './constants';
 import { scheduledHandler } from './cron/indexing';
-import { createOtelConfig } from './lib/otel';
 import {
   handleCreateSession,
   handleGetSession,
@@ -31,19 +30,20 @@ app.use('/api/*', async (c, next) => {
   return corsMiddleware(c, next);
 });
 
-app.get('/', c => {
-  const response = c.json({ status: 'ok', service: 'bff-qna-service' });
-  if (c.env.ENVIRONMENT !== 'local') {
-    response.headers.set('Cache-Control', 'public, max-age=300');
-  }
-  return response;
-});
+app.get(
+  '/',
+  cache({
+    cacheName: 'bff-qna-service',
+    cacheControl: 'max-age=300',
+  }),
+  c => c.json({ status: 'ok', service: 'bff-qna-service' })
+);
 
 app.post('/api/v1/qna/sessions', handleCreateSession);
 app.get('/api/v1/qna/sessions/:sessionId', handleGetSession);
 app.post('/api/v1/qna/sessions/:sessionId/messages', handleSendMessage);
 
-export default instrument(
-  { fetch: app.fetch, scheduled: scheduledHandler },
-  createOtelConfig('crow-bff-qna-service')
-);
+export default {
+  fetch: app.fetch,
+  scheduled: scheduledHandler,
+};

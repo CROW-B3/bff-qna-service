@@ -1,5 +1,5 @@
 import type { Document, Environment } from '../types';
-import { logger } from './logger';
+import { withRetry } from './retry';
 
 const EMBEDDING_MODEL = '@cf/baai/bge-m3';
 const EMBEDDING_DIMENSIONS = 1024;
@@ -9,16 +9,18 @@ async function generateEmbedding(
   env: Environment,
   text: string
 ): Promise<number[]> {
-  const result = await env.AI.run(
-    EMBEDDING_MODEL,
-    { text: [text] },
-    {
-      gateway: {
-        id: 'crow-ai-gateway',
-      },
-    }
-  );
-  return result.data[0];
+  return withRetry(async () => {
+    const result = await env.AI.run(
+      EMBEDDING_MODEL,
+      { text: [text] },
+      {
+        gateway: {
+          id: 'crow-ai-gateway',
+        },
+      }
+    );
+    return result.data[0];
+  });
 }
 
 async function generateEmbeddingsBatch(

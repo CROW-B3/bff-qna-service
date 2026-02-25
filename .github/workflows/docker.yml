@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
 
 jobs:
   docker:
@@ -30,6 +33,7 @@ jobs:
             ${{ secrets.DOCKER_USERNAME }}/bff-qna-service
           tags: |
             type=ref,event=branch
+            type=ref,event=pr
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
 
       - name: Build and push
