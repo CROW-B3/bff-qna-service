@@ -1,39 +1,9 @@
 import type { Document, Environment } from '../types';
-import { logger } from './logger';
+import { withRetry } from './retry';
 
 const EMBEDDING_MODEL = '@cf/baai/bge-m3';
 const EMBEDDING_DIMENSIONS = 1024;
 const BATCH_SIZE = 100;
-const MAX_RETRIES = 3;
-const RETRY_DELAY_MS = 1000;
-
-async function sleep(ms: number): Promise<void> {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
-
-async function withRetry<T>(
-  fn: () => Promise<T>,
-  retries = MAX_RETRIES
-): Promise<T> {
-  for (let attempt = 1; attempt <= retries; attempt++) {
-    try {
-      return await fn();
-    } catch (error: any) {
-      const isRetryable =
-        error?.message?.includes('3040') ||
-        error?.message?.includes('internal error') ||
-        error?.message?.includes('Capacity');
-
-      if (isRetryable && attempt < retries) {
-        logger.warn(`AI call failed, retrying (${attempt}/${retries})...`);
-        await sleep(RETRY_DELAY_MS * attempt);
-        continue;
-      }
-      throw error;
-    }
-  }
-  throw new Error('Max retries exceeded');
-}
 
 async function generateEmbedding(
   env: Environment,
