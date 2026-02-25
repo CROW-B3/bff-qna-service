@@ -2,7 +2,7 @@ import type { Environment, Message } from '../types';
 import { AI_GATEWAY_ID, AI_MODEL } from '../constants';
 import { systemPrompt } from '../prompts/system';
 import { titlePrompt } from '../prompts/title';
-import { logger } from './logger';
+import { withRetry } from './retry';
 
 interface LLMMessage {
   role: 'system' | 'user' | 'assistant';
@@ -11,37 +11,6 @@ interface LLMMessage {
 
 interface LLMResult {
   response?: string;
-}
-
-const MAX_RETRIES = 3;
-const RETRY_DELAY_MS = 1000;
-
-async function sleep(ms: number): Promise<void> {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
-
-async function withRetry<T>(
-  fn: () => Promise<T>,
-  retries = MAX_RETRIES
-): Promise<T> {
-  for (let attempt = 1; attempt <= retries; attempt++) {
-    try {
-      return await fn();
-    } catch (error: any) {
-      const isRetryable =
-        error?.message?.includes('3040') ||
-        error?.message?.includes('internal error') ||
-        error?.message?.includes('Capacity');
-
-      if (isRetryable && attempt < retries) {
-        logger.warn(`AI call failed, retrying (${attempt}/${retries})...`);
-        await sleep(RETRY_DELAY_MS * attempt);
-        continue;
-      }
-      throw error;
-    }
-  }
-  throw new Error('Max retries exceeded');
 }
 
 function buildSystemPrompt(context: string): string {
