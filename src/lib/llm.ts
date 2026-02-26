@@ -2,7 +2,6 @@ import type { Environment, Message } from '../types';
 import { AI_GATEWAY_ID, AI_MODEL } from '../constants';
 import { systemPrompt } from '../prompts/system';
 import { titlePrompt } from '../prompts/title';
-import { withRetry } from './retry';
 
 interface LLMMessage {
   role: 'system' | 'user' | 'assistant';
@@ -26,8 +25,10 @@ export async function generateTitle(
     { role: 'user', content: query },
   ];
 
-  const result: LLMResult = await withRetry(() =>
-    env.AI.run(AI_MODEL, { messages }, { gateway: { id: AI_GATEWAY_ID } })
+  const result: LLMResult = await env.AI.run(
+    AI_MODEL,
+    { messages },
+    { gateway: { id: AI_GATEWAY_ID } }
   );
 
   const title = result.response?.trim() ?? 'New Chat';
@@ -48,8 +49,10 @@ export async function generateResponse(
     { role: 'user', content: query },
   ];
 
-  const result: LLMResult = await withRetry(() =>
-    env.AI.run(AI_MODEL, { messages }, { gateway: { id: AI_GATEWAY_ID } })
+  const result: LLMResult = await env.AI.run(
+    AI_MODEL,
+    { messages },
+    { gateway: { id: AI_GATEWAY_ID } }
   );
   return result.response ?? 'I could not generate a response.';
 }
