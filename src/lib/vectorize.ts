@@ -1,4 +1,5 @@
 import type { Document, Environment } from '../types';
+import { logger } from './logger';
 import { withRetry } from './retry';
 
 const EMBEDDING_MODEL = '@cf/baai/bge-m3';
