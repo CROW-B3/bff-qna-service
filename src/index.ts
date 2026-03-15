@@ -39,6 +39,14 @@ app.get('/', c => {
   return response;
 });
 
+app.get('/health', c => {
+  const response = c.json({ status: 'ok', service: 'bff-qna-service' });
+  if (c.env.ENVIRONMENT !== 'local') {
+    response.headers.set('Cache-Control', 'public, max-age=300');
+  }
+  return response;
+});
+
 app.post('/api/v1/qna/sessions', handleCreateSession);
 app.get('/api/v1/qna/sessions/:sessionId', handleGetSession);
 app.post('/api/v1/qna/sessions/:sessionId/messages', handleSendMessage);
