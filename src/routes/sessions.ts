@@ -30,7 +30,7 @@ export async function handleGetSession(c: Context<{ Bindings: Environment }>) {
   c.header('Cache-Control', 'no-store');
 
   try {
-    const sessionId = c.req.param('sessionId');
+    const sessionId = c.req.param('sessionId') || '';
     const session = await getSession(c.env, sessionId);
 
     if (!session) {
@@ -53,7 +53,7 @@ export async function handleGetSession(c: Context<{ Bindings: Environment }>) {
 }
 
 export async function handleSendMessage(c: Context<{ Bindings: Environment }>) {
-  const sessionId = c.req.param('sessionId');
+  const sessionId = c.req.param('sessionId') || '';
 
   const body = await c.req.json<{ query: string }>().catch(() => null);
 
