@@ -6,6 +6,7 @@ export interface Environment {
   ENVIRONMENT: 'local' | 'dev' | 'prod';
   AXIOM_API_TOKEN: string;
   AXIOM_DATASET: string;
+  INTERNAL_GATEWAY_KEY: string;
 }
 
 export interface Message {
