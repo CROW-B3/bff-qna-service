@@ -33,7 +33,6 @@ app.use('/api/*', async (c, next) => {
   return corsMiddleware(c, next);
 });
 
-// Verify X-Internal-Key on all /api/* routes
 app.use('/api/*', async (c, next) => {
   const key = c.req.header('X-Internal-Key');
   if (!key || key !== c.env.INTERNAL_GATEWAY_KEY) {
