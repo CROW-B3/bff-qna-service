@@ -6,6 +6,8 @@ import { logger } from 'hono/logger';
 import { LOCAL_ORIGINS, PROD_ORIGINS } from './constants';
 import { scheduledHandler } from './cron/indexing';
 import { createOtelConfig } from './lib/otel';
+import { indexDocuments } from './lib/vectorize';
+import { handleQuery } from './routes/query';
 import {
   handleCreateSession,
   handleGetSession,
@@ -31,6 +33,15 @@ app.use('/api/*', async (c, next) => {
   return corsMiddleware(c, next);
 });
 
+// Verify X-Internal-Key on all /api/* routes
+app.use('/api/*', async (c, next) => {
+  const key = c.req.header('X-Internal-Key');
+  if (!key || key !== c.env.INTERNAL_GATEWAY_KEY) {
+    return c.json({ error: 'Unauthorized' }, 401);
+  }
+  return next();
+});
+
 app.get('/', c => {
   const response = c.json({ status: 'ok', service: 'bff-qna-service' });
   if (c.env.ENVIRONMENT !== 'local') {
@@ -50,6 +61,33 @@ app.get('/health', c => {
 app.post('/api/v1/qna/sessions', handleCreateSession);
 app.get('/api/v1/qna/sessions/:sessionId', handleGetSession);
 app.post('/api/v1/qna/sessions/:sessionId/messages', handleSendMessage);
+app.post('/api/v1/qna/sessions/:sessionId/query', handleSendMessage);
+app.post('/api/v1/qna/query', handleQuery);
+app.post('/api/v1/qna/index', async c => {
+  const body = await c.req
+    .json<{
+      organizationId?: string;
+      content: string;
+      metadata?: Record<string, unknown>;
+    }>()
+    .catch(() => null);
+  if (!body || !body.content || typeof body.content !== 'string') {
+    return c.json(
+      { error: 'Bad Request', message: 'content is required' },
+      400
+    );
+  }
+  try {
+    const id = crypto.randomUUID();
+    await indexDocuments(c.env, [{ id, content: body.content }]);
+    return c.json({ success: true, id });
+  } catch {
+    return c.json(
+      { error: 'Internal Server Error', message: 'Failed to index content' },
+      500
+    );
+  }
+});
 
 export default instrument(
   { fetch: app.fetch, scheduled: scheduledHandler },
