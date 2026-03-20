@@ -11,7 +11,7 @@ async function generateEmbedding(
   text: string
 ): Promise<number[]> {
   return withRetry(async () => {
-    const result = await env.AI.run(
+    const result = (await env.AI.run(
       EMBEDDING_MODEL,
       { text: [text] },
       {
@@ -19,7 +19,7 @@ async function generateEmbedding(
           id: 'crow-ai-gateway',
         },
       }
-    );
+    )) as { data: number[][] };
     return result.data[0];
   });
 }
@@ -28,7 +28,7 @@ async function generateEmbeddingsBatch(
   env: Environment,
   texts: string[]
 ): Promise<number[][]> {
-  const result = await env.AI.run(
+  const result = (await env.AI.run(
     EMBEDDING_MODEL,
     { text: texts },
     {
@@ -36,7 +36,7 @@ async function generateEmbeddingsBatch(
         id: 'crow-ai-gateway',
       },
     }
-  );
+  )) as { data: number[][] };
   return result.data;
 }
 
@@ -96,7 +96,7 @@ export async function searchDocuments(
 export async function deleteAllVectors(env: Environment): Promise<void> {
   const dummyVector = Array.from({
     length: EMBEDDING_DIMENSIONS,
-  }).fill(0);
+  }).fill(0) as number[];
   let hasMore = true;
 
   while (hasMore) {
