@@ -7,8 +7,7 @@
     "skipLibCheck": true,
     "lib": ["ESNext"],
     "jsx": "react-jsx",
-    "jsxImportSource": "hono/jsx",
-    "types": ["worker-configuration.d.ts"]
+    "jsxImportSource": "hono/jsx"
   },
   "include": ["src/**/*.ts", "worker-configuration.d.ts"]
 }

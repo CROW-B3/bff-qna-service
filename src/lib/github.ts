@@ -25,6 +25,9 @@ const GITHUB_HEADERS = (token: string) => ({
   'User-Agent': 'CROW-QnA-Service',
 });
 
+const MARKDOWN_EXTENSION_REGEX = /\.(?:md|mdx)$/;
+const FRONTMATTER_REGEX = /^---[\s\S]*?---\n*/;
+
 async function fetchFiles(
   env: Environment,
   repo: Repository
@@ -51,7 +54,7 @@ async function fetchContent(
 }
 
 const isMarkdown = (f: GitHubFile) =>
-  f.type === 'file' && f.download_url && /\.(?:md|mdx)$/.test(f.name);
+  f.type === 'file' && f.download_url && MARKDOWN_EXTENSION_REGEX.test(f.name);
 
 async function fetchMarkdownFromRepo(
   env: Environment,
@@ -84,7 +87,7 @@ function processContent(
   repoName: string,
   filePath: string
 ): Document[] {
-  const clean = content.replace(/^---[\s\S]*?---\n*/, '');
+  const clean = content.replace(FRONTMATTER_REGEX, '');
   const chunks = clean
     .split('\n')
     .map(c => c.trim())
