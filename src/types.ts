@@ -4,8 +4,6 @@ export interface Environment {
   DB: D1Database;
   GITHUB_TOKEN: string;
   ENVIRONMENT: 'local' | 'dev' | 'prod';
-  AXIOM_API_TOKEN: string;
-  AXIOM_DATASET: string;
   INTERNAL_GATEWAY_KEY: string;
 }
 
