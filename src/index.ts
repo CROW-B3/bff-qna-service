@@ -1,11 +1,9 @@
 import type { Environment } from './types';
-import { instrument } from '@microlabs/otel-cf-workers';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 import { LOCAL_ORIGINS, PROD_ORIGINS } from './constants';
 import { scheduledHandler } from './cron/indexing';
-import { createOtelConfig } from './lib/otel';
 import { indexDocuments } from './lib/vectorize';
 import { handleQuery } from './routes/query';
 import {
@@ -88,7 +86,7 @@ app.post('/api/v1/qna/index', async c => {
   }
 });
 
-export default instrument(
-  { fetch: app.fetch, scheduled: scheduledHandler },
-  createOtelConfig('crow-bff-qna-service')
-);
+export default {
+  fetch: app.fetch,
+  scheduled: scheduledHandler,
+};
