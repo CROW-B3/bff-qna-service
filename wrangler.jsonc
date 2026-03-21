@@ -11,7 +11,6 @@
   },
   "vars": {
     "ENVIRONMENT": "prod",
-    "AXIOM_DATASET": "crow-traces",
   },
   "ai": {
     "binding": "AI",
@@ -37,7 +36,6 @@
     "dev": {
       "vars": {
         "ENVIRONMENT": "dev",
-        "AXIOM_DATASET": "crow-traces",
       },
       "ai": {
         "binding": "AI",
@@ -62,7 +60,6 @@
     "local": {
       "vars": {
         "ENVIRONMENT": "local",
-        "AXIOM_DATASET": "crow-traces",
       },
       "routes": [],
       "ai": {
