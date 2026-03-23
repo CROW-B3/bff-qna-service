@@ -1,5 +1,5 @@
 import type { Environment } from './types';
-import { Hono } from 'hono';
+import { OpenAPIHono } from '@hono/zod-openapi';
 import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 import { LOCAL_ORIGINS, PROD_ORIGINS } from './constants';
@@ -19,7 +19,7 @@ function getAllowedOrigins(env: Environment): string[] {
   return PROD_ORIGINS;
 }
 
-const app = new Hono<{ Bindings: Environment }>();
+const app = new OpenAPIHono<{ Bindings: Environment }>();
 
 app.use(logger());
 
@@ -84,6 +84,14 @@ app.post('/api/v1/qna/index', async c => {
       500
     );
   }
+});
+
+app.doc('/docs', {
+  openapi: '3.0.0',
+  info: {
+    version: '1.0.0',
+    title: 'CROW BFF Q&A Service',
+  },
 });
 
 export default {
