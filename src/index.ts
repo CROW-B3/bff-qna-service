@@ -4,7 +4,8 @@ import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 import { LOCAL_ORIGINS, PROD_ORIGINS } from './constants';
 import { scheduledHandler } from './cron/indexing';
-import { indexDocuments } from './lib/vectorize';
+import { fetchAllDocuments } from './lib/github';
+import { deleteAllVectors, indexDocuments } from './lib/vectorize';
 import { handleQuery } from './routes/query';
 import {
   handleCreateSession,
@@ -66,11 +67,16 @@ app.get('/api/v1/qna/search', async c => {
   const organizationId = c.req.query('organizationId');
 
   if (!q || typeof q !== 'string' || !q.trim()) {
-    return c.json({ error: 'Bad Request', message: 'Query parameter q is required' }, 400);
+    return c.json(
+      { error: 'Bad Request', message: 'Query parameter q is required' },
+      400
+    );
   }
 
   try {
-    const topK = topKParam ? Math.min(Math.max(1, parseInt(topKParam, 10)), 50) : 10;
+    const topK = topKParam
+      ? Math.min(Math.max(1, Number.parseInt(topKParam, 10)), 50)
+      : 10;
     const embedResult = (await c.env.AI.run(
       '@cf/baai/bge-m3',
       { text: [q.trim()] },
@@ -83,7 +89,11 @@ app.get('/api/v1/qna/search', async c => {
     });
 
     const results = vectorResults.matches.map((match, idx) => {
-      const meta = match.metadata as { content?: string; type?: string; [key: string]: unknown };
+      const meta = match.metadata as {
+        content?: string;
+        type?: string;
+        [key: string]: unknown;
+      };
       return {
         id: match.id ?? `result-${idx}`,
         content: meta.content ?? '',
@@ -123,6 +133,24 @@ app.post('/api/v1/qna/index', async c => {
   } catch {
     return c.json(
       { error: 'Internal Server Error', message: 'Failed to index content' },
+      500
+    );
+  }
+});
+
+app.post('/api/v1/qna/reindex', async c => {
+  try {
+    await deleteAllVectors(c.env);
+    const documents = await fetchAllDocuments(c.env);
+    await indexDocuments(c.env, documents);
+    return c.json({ success: true, indexed: documents.length });
+  } catch (error) {
+    console.error('Reindex error', error);
+    return c.json(
+      {
+        error: 'Internal Server Error',
+        message: 'Failed to reindex documents',
+      },
       500
     );
   }
