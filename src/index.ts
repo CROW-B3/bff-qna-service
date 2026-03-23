@@ -60,6 +60,48 @@ app.get('/api/v1/qna/sessions/:sessionId', handleGetSession);
 app.post('/api/v1/qna/sessions/:sessionId/messages', handleSendMessage);
 app.post('/api/v1/qna/sessions/:sessionId/query', handleSendMessage);
 app.post('/api/v1/qna/query', handleQuery);
+app.get('/api/v1/qna/search', async c => {
+  const q = c.req.query('q');
+  const topKParam = c.req.query('topK');
+  const organizationId = c.req.query('organizationId');
+
+  if (!q || typeof q !== 'string' || !q.trim()) {
+    return c.json({ error: 'Bad Request', message: 'Query parameter q is required' }, 400);
+  }
+
+  try {
+    const topK = topKParam ? Math.min(Math.max(1, parseInt(topKParam, 10)), 50) : 10;
+    const embedResult = (await c.env.AI.run(
+      '@cf/baai/bge-m3',
+      { text: [q.trim()] },
+      { gateway: { id: 'crow-ai-gateway' } }
+    )) as { data: number[][] };
+    const queryEmbedding = embedResult.data[0];
+    const vectorResults = await c.env.VECTORIZE.query(queryEmbedding, {
+      topK,
+      returnMetadata: 'all',
+    });
+
+    const results = vectorResults.matches.map((match, idx) => {
+      const meta = match.metadata as { content?: string; type?: string; [key: string]: unknown };
+      return {
+        id: match.id ?? `result-${idx}`,
+        content: meta.content ?? '',
+        score: match.score ?? 0,
+        type: meta.type ?? 'general',
+        metadata: { organizationId: organizationId ?? null, ...meta },
+      };
+    });
+
+    return c.json({ results, total: results.length });
+  } catch (error) {
+    console.error('QnA search error', error);
+    return c.json(
+      { error: 'Internal Server Error', message: 'Failed to perform search' },
+      500
+    );
+  }
+});
 app.post('/api/v1/qna/index', async c => {
   const body = await c.req
     .json<{
