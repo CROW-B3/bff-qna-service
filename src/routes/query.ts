@@ -5,9 +5,11 @@ import { logger } from '../lib/logger';
 import { searchDocuments } from '../lib/vectorize';
 
 export async function handleQuery(c: Context<{ Bindings: Environment }>) {
-  const body = await c.req.json<{ query: string; history?: Message[] }>();
+  const body = await c.req
+    .json<{ query: string; history?: Message[] }>()
+    .catch(() => null);
 
-  if (!body.query || typeof body.query !== 'string') {
+  if (!body || !body.query || typeof body.query !== 'string') {
     return c.json({ error: 'Bad Request', message: 'Query is required' }, 400);
   }
 

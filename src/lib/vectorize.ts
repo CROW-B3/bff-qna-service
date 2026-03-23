@@ -28,16 +28,18 @@ async function generateEmbeddingsBatch(
   env: Environment,
   texts: string[]
 ): Promise<number[][]> {
-  const result = (await env.AI.run(
-    EMBEDDING_MODEL,
-    { text: texts },
-    {
-      gateway: {
-        id: 'crow-ai-gateway',
-      },
-    }
-  )) as { data: number[][] };
-  return result.data;
+  return withRetry(async () => {
+    const result = (await env.AI.run(
+      EMBEDDING_MODEL,
+      { text: texts },
+      {
+        gateway: {
+          id: 'crow-ai-gateway',
+        },
+      }
+    )) as { data: number[][] };
+    return result.data;
+  });
 }
 
 function chunk<T>(arr: T[], size: number): T[][] {
@@ -87,10 +89,13 @@ export async function searchDocuments(
     returnMetadata: 'all',
   });
 
-  return results.matches.map(match => {
-    const meta = match.metadata as { content: string };
-    return meta.content;
-  });
+  return results.matches
+    .filter(match => match.metadata)
+    .map(match => {
+      const meta = match.metadata as { content: string };
+      return meta.content;
+    })
+    .filter(Boolean);
 }
 
 export async function deleteAllVectors(env: Environment): Promise<void> {
