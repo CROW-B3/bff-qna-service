@@ -4,88 +4,11 @@
   "account_id": "8f0203259905d8923687286c84921e6c",
   "main": "src/index.ts",
   "compatibility_date": "2025-12-17",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "observability": {
     "enabled": true,
-    "head_sampling_rate": 1,
-  },
-  "vars": {
-    "ENVIRONMENT": "prod",
-    "AXIOM_DATASET": "crow-traces",
-    "AI_GATEWAY_ID": "crow-ai-gateway",
-  },
-  "ai": {
-    "binding": "AI",
-  },
-  "vectorize": [
-    {
-      "binding": "VECTORIZE",
-      "index_name": "crow-qna-index",
-    },
-  ],
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "crow-bff-qna-service-db",
-      "database_id": "a8ff4bf4-8c07-472c-a718-0dfd93d27749",
-    },
-  ],
-  "triggers": {
-    "crons": ["0 */12 * * *"],
-  },
-  "routes": [{ "pattern": "internal.qna.crowai.dev", "custom_domain": true }],
-  "env": {
-    "dev": {
-      "vars": {
-        "ENVIRONMENT": "dev",
-        "AXIOM_DATASET": "crow-traces",
-        "AI_GATEWAY_ID": "crow-ai-gateway",
-      },
-      "ai": {
-        "binding": "AI",
-      },
-      "routes": [
-        { "pattern": "dev.internal.qna.crowai.dev", "custom_domain": true }
-      ],
-      "vectorize": [
-        {
-          "binding": "VECTORIZE",
-          "index_name": "crow-qna-index-dev",
-        },
-      ],
-      "d1_databases": [
-        {
-          "binding": "DB",
-          "database_name": "crow-bff-qna-service-db-dev",
-          "database_id": "ec1fcf8d-f944-42f8-ad59-01902d5cc890",
-        },
-      ],
-    },
-    "local": {
-      "vars": {
-        "ENVIRONMENT": "local",
-        "AXIOM_DATASET": "crow-traces",
-        "AI_GATEWAY_ID": "crow-ai-gateway",
-      },
-      "routes": [],
-      "ai": {
-        "binding": "AI",
-        "remote": true,
-      },
-      "vectorize": [
-        {
-          "binding": "VECTORIZE",
-          "index_name": "crow-qna-index-local",
-          "remote": true,
-        },
-      ],
-      "d1_databases": [
-        {
-          "binding": "DB",
-          "database_name": "crow-bff-qna-service-db-local",
-          "database_id": "790849c4-4fa1-4da5-b5e9-2466a8e72393",
-        },
-      ],
-    },
-  },
+    "head_sampling_rate": 1
+  }
 }
